@@ -15,4 +15,4 @@ if [ ${#TESTS[@]} -eq 0 ]; then echo "no logic tests for this branch"; exit 0; f
 joined=$(IFS=+; echo "${ARRAYS[*]}")
 echo "@MainActor let registeredTests: [LogicTest] = $joined" > "$OUT/generated.swift"
 xcrun swiftc -swift-version 6 -parse-as-library -o "$OUT/t" "${SRC[@]}" "$HERE/tests/main.swift" "$HERE/tests/registry.swift" "$OUT/generated.swift" "${TESTS[@]}"
-"$OUT/t"
+RUUUTO_APP="$(cd "$APP" && pwd)" "$OUT/t"
