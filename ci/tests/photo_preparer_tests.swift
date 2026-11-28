@@ -31,7 +31,7 @@ func makeGPSJPEG(width w: Int, height h: Int, orientation: Int = 1) -> Data {
     return out as Data
 }
 
-let photoPreparerTests: [(String, () -> String?)] = [
+@MainActor let photoPreparerTests: [LogicTest] = [
     ("RCNO-30 元の画像にはGPSがある（検査の前提）", {
         PhotoImagePreparer.containsLocation(makeGPSJPEG(width: 64, height: 32)) ? nil : "GPSを検出できない"
     }),
