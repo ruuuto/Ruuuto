@@ -1,0 +1,41 @@
+# ルートの作業用。チームのリポジトリの任意のブランチを macOS でビルドし、ロジックの検査を実行する。
+name: iOS build
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: AtsushiHosaka/Ruuuto のブランチ
+        required: true
+        default: main
+jobs:
+  build:
+    runs-on: macos-26
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: ci-tools
+      - uses: actions/checkout@v4
+        with:
+          repository: AtsushiHosaka/Ruuuto
+          ref: ${{ inputs.ref }}
+          path: app
+      - name: Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+          xcodebuild -version
+      - name: Build
+        working-directory: app
+        run: |
+          set -o pipefail
+          xcodebuild -project ios/Ruuuto.xcodeproj -scheme Ruuuto \
+            -destination 'generic/platform=iOS Simulator' CODE_SIGNING_ALLOWED=NO build 2>&1 \
+            | tee ../build.log | grep -E "error:|warning:|BUILD (SUCCEEDED|FAILED)" | grep -v "Run script build phase" | head -200
+      - name: Logic tests
+        run: bash ci-tools/ci/logic-tests.sh app
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-log
+          path: build.log
